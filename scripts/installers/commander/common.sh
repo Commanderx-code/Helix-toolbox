@@ -46,7 +46,7 @@ fetch_source() {
         silentsddm) source_repo=uiriansan/SilentSDDM; revision=d477613b07ca13729af20cb4699b308ac7348d2f ;;
         grub-vince) source_repo=vinceliuice/grub2-themes; revision=4c5a77125b93f833edc9bf7b14a899faa8ac79c6 ;;
         Myfish) revision=8d24d21517140a5324265ecb2c9dec2fb176da8c ;;
-        dotfiles) revision=f1ee1afea0216c3e824236c157368c8e36fd9c9b ;;
+        dotfiles) revision=c39ebb7d7d1d67a2b8ee04c36e4849f0a0e512fb ;;
         *) exit 1 ;;
     esac
     source_base="${XDG_DATA_HOME:-$HOME/.local/share}/helixforge/sources"
