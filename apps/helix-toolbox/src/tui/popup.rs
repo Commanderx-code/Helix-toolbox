@@ -284,58 +284,6 @@ impl ConfirmPopup {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crossterm::event::KeyModifiers;
-    use ratatui::{Terminal, backend::TestBackend};
-
-    #[test]
-    fn the_confirmation_needs_an_explicit_answer() {
-        let mut popup = ConfirmPopup::new(&[], &[("Git".into(), "sudo pacman -S git".into())]);
-        popup.handle_key(&KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
-        assert_eq!(popup.decision, Decision::Pending);
-        popup.handle_key(&KeyEvent::new(KeyCode::Char('y'), KeyModifiers::NONE));
-        assert_eq!(popup.decision, Decision::Run);
-        for code in [KeyCode::Char('n'), KeyCode::Esc, KeyCode::Char('q')] {
-            popup.handle_key(&KeyEvent::new(code, KeyModifiers::NONE));
-            assert_eq!(popup.decision, Decision::Cancel);
-        }
-    }
-
-    #[test]
-    fn the_confirmation_shows_the_header_names_commands_and_choices() {
-        let mut popup = ConfirmPopup::new(
-            &["Risk: medium".into()],
-            &[("Git".into(), "sudo pacman -S --needed git".into())],
-        );
-        let mut terminal = Terminal::new(TestBackend::new(40, 11)).unwrap();
-        terminal
-            .draw(|frame| popup.draw(frame, frame.area(), Theme::Solid))
-            .unwrap();
-        let buffer = terminal.backend().buffer();
-        let text: String = (0..11)
-            .map(|y| (0..40).map(|x| buffer[(x, y)].symbol()).collect::<String>() + "\n")
-            .collect();
-        assert!(text.contains("Risk: medium"));
-        assert!(text.contains("1. Git"));
-        assert!(text.contains("sudo pacman -S --needed git"));
-        assert!(text.contains("[Y] Run"));
-        assert!(text.contains("[N] Cancel"));
-    }
-
-    #[test]
-    fn text_scrolling_stops_at_the_last_line() {
-        let mut popup = TextPopup::new("t", "a\nb\nc\nd", false);
-        popup.visible_lines = 2;
-        for _ in 0..5 {
-            popup.handle_key(&KeyEvent::new(KeyCode::Char('j'), KeyModifiers::NONE));
-        }
-        assert_eq!(popup.scroll.0, 2);
-        assert!(popup.handle_key(&KeyEvent::new(KeyCode::Char('q'), KeyModifiers::NONE)));
-    }
-}
-
 /// What a line of input ended with.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Answer {
@@ -452,5 +400,57 @@ impl InputPopup {
                 Hint::new(&["Esc"], "Cancel"),
             ],
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crossterm::event::KeyModifiers;
+    use ratatui::{Terminal, backend::TestBackend};
+
+    #[test]
+    fn the_confirmation_needs_an_explicit_answer() {
+        let mut popup = ConfirmPopup::new(&[], &[("Git".into(), "sudo pacman -S git".into())]);
+        popup.handle_key(&KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        assert_eq!(popup.decision, Decision::Pending);
+        popup.handle_key(&KeyEvent::new(KeyCode::Char('y'), KeyModifiers::NONE));
+        assert_eq!(popup.decision, Decision::Run);
+        for code in [KeyCode::Char('n'), KeyCode::Esc, KeyCode::Char('q')] {
+            popup.handle_key(&KeyEvent::new(code, KeyModifiers::NONE));
+            assert_eq!(popup.decision, Decision::Cancel);
+        }
+    }
+
+    #[test]
+    fn the_confirmation_shows_the_header_names_commands_and_choices() {
+        let mut popup = ConfirmPopup::new(
+            &["Risk: medium".into()],
+            &[("Git".into(), "sudo pacman -S --needed git".into())],
+        );
+        let mut terminal = Terminal::new(TestBackend::new(40, 11)).unwrap();
+        terminal
+            .draw(|frame| popup.draw(frame, frame.area(), Theme::Solid))
+            .unwrap();
+        let buffer = terminal.backend().buffer();
+        let text: String = (0..11)
+            .map(|y| (0..40).map(|x| buffer[(x, y)].symbol()).collect::<String>() + "\n")
+            .collect();
+        assert!(text.contains("Risk: medium"));
+        assert!(text.contains("1. Git"));
+        assert!(text.contains("sudo pacman -S --needed git"));
+        assert!(text.contains("[Y] Run"));
+        assert!(text.contains("[N] Cancel"));
+    }
+
+    #[test]
+    fn text_scrolling_stops_at_the_last_line() {
+        let mut popup = TextPopup::new("t", "a\nb\nc\nd", false);
+        popup.visible_lines = 2;
+        for _ in 0..5 {
+            popup.handle_key(&KeyEvent::new(KeyCode::Char('j'), KeyModifiers::NONE));
+        }
+        assert_eq!(popup.scroll.0, 2);
+        assert!(popup.handle_key(&KeyEvent::new(KeyCode::Char('q'), KeyModifiers::NONE)));
     }
 }

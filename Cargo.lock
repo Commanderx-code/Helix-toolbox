@@ -746,7 +746,6 @@ name = "helix-toolbox-core"
 version = "1.26.0"
 dependencies = [
  "serde",
- "thiserror 2.0.21",
 ]
 
 [[package]]
