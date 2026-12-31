@@ -11,4 +11,3 @@ description = "Helix Toolbox's data model: entries, actions, risk and validation
 
 [dependencies]
 serde.workspace = true
-thiserror.workspace = true
